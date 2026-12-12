@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGAP-LANTAS — Sistem Pendukung Keputusan Kecelakaan Lalu Lintas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER: Logo Perisai TMC Keren + Navy Polisi + Aksen Merah -->
+  <header class="tactical-header sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Custom SVG Emblem Logo SIGAP-LANTAS -->
+        <div class="w-11 h-11 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 3L6 10V22C6 33.4 13.7 43.2 24 46C34.3 43.2 42 33.4 42 22V10L24 3Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="2.2"/>
+            <path d="M24 6.5L9.5 12.2V22C9.5 31.3 15.7 39.5 24 42.1C32.3 39.5 38.5 31.3 38.5 22V12.2L24 6.5Z" fill="#1E3A8A" stroke="#DC2626" stroke-width="1.5"/>
+            <path d="M18 33L21.5 16H26.5L30 33" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 14V33" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 3"/>
+            <circle cx="24" cy="11.5" r="2.2" fill="#EF4444"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">SIGAP-LANTAS</h1>
+            <span class="px-2 py-0.5 rounded bg-red-600/90 border border-red-400/50 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+              LIVE • REAL-TIME MONITORING
+            </span>
+          </div>
+          <p class="text-[11px] text-blue-100/80">
+            SISTEM PENDUKUNG KEPUTUSAN KECELAKAAN LALU LINTAS • TMC COMMAND CENTER (POCKET ALGORITHM)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg border border-white/15 font-mono-num">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span id="live-clock" class="font-semibold text-white">--:--:-- WIB</span>
+        </div>
+        <div class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg border border-white/15">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="font-semibold text-white">Operator Command Center 02</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4">
+
+    <!-- VIEW 1: OPSI 2 TACTICAL LIGHT -->
+    <section id="view-dashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- KOLOM KIRI (7 kolom): KPI Bar + Laporan Kecelakaan Masuk + Faktor Paling Berpengaruh -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- KPI Summary Strip (Sesuai Referensi Gambar) -->
+        <div class="panel-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4 text-slate-600"></i>
+            <span class="text-slate-600">Total Kejadian Aktif:</span>
+            <strong id="kpi-total" class="text-sm font-extrabold text-slate-900 font-mono-num">0</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+            <span class="text-slate-600">Prioritas Tinggi:</span>
+            <strong id="kpi-tinggi" class="text-sm font-extrabold text-red-600 font-mono-num">0</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="ambulance" class="w-4 h-4 text-rose-600"></i>
+            <span class="text-slate-600">Ambulans Dikirim:</span>
+            <strong id="kpi-ambulans" class="text-sm font-extrabold text-slate-900 font-mono-num">0</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield" class="w-4 h-4 text-blue-900"></i>
+            <span class="text-slate-600">PJR Patroli Aktif:</span>
+            <strong id="kpi-patroli" class="text-sm font-extrabold text-slate-900 font-mono-num">0</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="timer" class="w-4 h-4 text-slate-600"></i>
+            <span class="text-slate-600">Respon Rata-rata:</span>
+            <strong class="text-sm font-extrabold text-slate-900 font-mono-num">7.4 m</strong>
+          </div>
+        </div>
+
+        <!-- PANEL 1: Laporan Kecelakaan Masuk (Tabel Lengkap sesuai Referensi) -->
+        <div class="panel-card flex flex-col">
+          <div class="panel-header">
+            <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+              LAPORAN KECELAKAAN MASUK (INCOMING ACCIDENTS)
+            </span>
+            <button id="btn-open-input-modal" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-md transition flex items-center gap-1 shadow-2xs">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-red-600"></i>
+              <span>Input Laporan</span>
+            </button>
+          </div>
+
+          <!-- Search & Filter Pills -->
+          <div class="p-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <div class="relative flex-1 min-w-[160px] max-w-xs">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+                <input type="text" id="search-incident" placeholder="Cari lokasi atau ID..." class="w-full pl-8 pr-3 py-1.5 border border-slate-300 rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-blue-800" />
+              </div>
+              <select id="filter-priority" class="border border-slate-300 rounded-md px-2.5 py-1.5 text-xs font-semibold bg-white text-slate-700">
+                <option value="ALL">Semua Prioritas</option>
+                <option value="Tinggi">Prioritas Tinggi</option>
+                <option value="Sedang">Prioritas Sedang</option>
+                <option value="Rendah">Prioritas Rendah</option>
+              </select>
+            </div>
+            <span id="incident-count-badge" class="text-[11px] font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">0 insiden</span>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll max-h-[340px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] font-bold border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-3">ID / Waktu</th>
+                  <th class="py-2.5 px-2">Lokasi Kejadian</th>
+                  <th class="py-2.5 px-2">Kondisi Lapangan</th>
+                  <th class="py-2.5 px-2">Tingkat Keparahan</th>
+                  <th class="py-2.5 px-2">Status Respon</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="incident-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL 4: Faktor Paling Berpengaruh -->
+        <div class="panel-card flex flex-col">
+          <div class="panel-header">
+            <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+              FAKTOR PALING BERPENGARUH (BOBOT POCKET ALGORITHM)
+            </span>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="flex items-center gap-1 text-red-600"><span class="w-2.5 h-2.5 bg-red-600 rounded-xs"></span> Naikkan Skor</span>
+              <span class="flex items-center gap-1 text-blue-600"><span class="w-2.5 h-2.5 bg-blue-600 rounded-xs"></span> Turunkan Skor</span>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="relative h-60">
+              <canvas id="feature-contrib-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN (5 kolom): Prediksi Prioritas Respons + Form Detail Insiden + Tindakan Darurat -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- PANEL 3: Prediksi Prioritas Respons (Sesuai Referensi Gambar) -->
+        <div class="panel-card flex flex-col">
+          <div class="panel-header">
+            <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+              PREDIKSI PRIORITAS RESPONS (POCKET ALGORITHM)
+            </span>
+            <span class="text-[11px] font-mono-num text-slate-500">W_pocketᵀ x</span>
+          </div>
+
+          <div class="p-4 space-y-3 text-xs">
+            <!-- Banner Alert Prioritas -->
+            <div id="pred-priority-box" class="rounded-lg border px-3.5 py-2.5 flex items-center gap-2.5 font-extrabold text-sm">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+              <span id="pred-priority-label">-</span>
+            </div>
+
+            <!-- AI Decision Rationale -->
+            <div class="space-y-1.5">
+              <div class="font-semibold text-slate-500 text-[11px]">Pocket Decision Rationale:</div>
+              <ul id="pred-rationale-list" class="list-disc list-inside space-y-1 text-slate-800 font-medium">
+                <li>-</li>
+              </ul>
+            </div>
+
+            <!-- Recommended Response Level & Margin -->
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-slate-500">Recommended Response Level:</div>
+                <div id="pred-priority-sub" class="font-extrabold text-slate-900 text-xs">-</div>
+              </div>
+              <div id="margin-info-box" class="text-right">
+                <div class="text-[10px] text-slate-500">Selisih Skor (Tinggi–Sedang)</div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <span id="margin-value" class="font-mono-num font-bold">0.00</span>
+                  <span id="margin-badge" class="px-1.5 py-0.5 rounded font-bold text-[10px]">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Skor Linear Ringkas (Transparansi Matematis) -->
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="bg-red-50 border border-red-200 rounded p-1.5">
+                <div class="text-[10px] font-bold text-red-700">Skor Tinggi</div>
+                <div id="score-tinggi" class="font-mono-num font-bold text-red-900">0.00</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded p-1.5">
+                <div class="text-[10px] font-bold text-amber-700">Skor Sedang</div>
+                <div id="score-sedang" class="font-mono-num font-bold text-amber-900">0.00</div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded p-1.5">
+                <div class="text-[10px] font-bold text-emerald-700">Skor Rendah</div>
+                <div id="score-rendah" class="font-mono-num font-bold text-emerald-900">0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: Form Detail Insiden (10 Fitur SIGAP-LANTAS) -->
+        <div class="panel-card flex flex-col">
+          <div class="panel-header">
+            <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+              FORM DETAIL INSIDEN (10 FITUR LAPANGAN)
+            </span>
+            <span id="selected-incident-id" class="text-xs font-mono-num font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">-</span>
+          </div>
+
+          <div class="p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded px-3 py-2">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Lokasi Kejadian</div>
+                <div id="detail-location" class="font-bold text-slate-900">-</div>
+              </div>
+              <span id="detail-status-pill" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200 text-slate-700">Menunggu</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2" id="feature-controls">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Jam Kejadian (0–23)</label>
+                <input type="number" id="feat-hour" min="0" max="23" class="feat-input w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Hari Kejadian</label>
+                <select id="feat-day" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option>
+                  <option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option><option value="7">Minggu</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Bulan Kejadian</label>
+                <select id="feat-month" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+                  <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+                  <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+                  <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Kondisi Cuaca</label>
+                <select id="feat-weather" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Cerah">Cerah</option><option value="Hujan">Hujan</option><option value="Berawan">Berawan</option>
+                  <option value="Kabut/Asap">Kabut/Asap</option><option value="Angin Kencang">Angin Kencang</option><option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Pencahayaan</label>
+                <select id="feat-lighting" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Siang Hari">Siang Hari</option><option value="Gelap - Lampu Nyala">Gelap - Lampu Nyala</option>
+                  <option value="Gelap - Tanpa Lampu">Gelap - Tanpa Lampu</option><option value="Senja/Fajar">Senja/Fajar</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tipe Jalur Lalu Lintas</label>
+                <select id="feat-trafficway" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Jalan Terbagi Median">Jalan Terbagi Median</option><option value="Jalan Tidak Terbagi">Jalan Tidak Terbagi</option>
+                  <option value="Jalan Satu Arah">Jalan Satu Arah</option><option value="Persimpangan/Simpang">Persimpangan/Simpang</option><option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Kontur / Bentuk Jalan</label>
+                <select id="feat-alignment" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Lurus & Datar">Lurus &amp; Datar</option><option value="Lurus & Menanjak">Lurus &amp; Menanjak/Turun</option>
+                  <option value="Tikungan & Datar">Tikungan &amp; Datar</option><option value="Tikungan & Menanjak">Tikungan &amp; Menanjak/Turun</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Rambu / Kontrol Lalin</label>
+                <select id="feat-control" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Lampu Lalu Lintas">Lampu Lalu Lintas</option><option value="Rambu Berhenti/Prioritas">Rambu Berhenti/Prioritas</option>
+                  <option value="Tidak Ada Kontrol">Tidak Ada Kontrol</option><option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Cacat / Kerusakan Jalan</label>
+                <select id="feat-defect" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="Tidak Ada Cacat">Tidak Ada Cacat</option><option value="Jalan Berlubang/Rusak">Jalan Berlubang/Rusak</option>
+                  <option value="Permukaan Licin/Basah">Permukaan Licin/Basah</option><option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Terikat Persimpangan</label>
+                <select id="feat-intersection" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
+                  <option value="1">Ya (1)</option><option value="0">Tidak (0)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 5: Tindakan Darurat & Dispatch (Grid 2x3 persis seperti Gambar Referensi) -->
+        <div class="panel-card flex flex-col">
+          <div class="panel-header">
+            <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+              TINDAKAN DARURAT &amp; DISPATCH (EMERGENCY ACTION)
+            </span>
+          </div>
+          <div class="p-3.5 space-y-3 text-xs">
+            <div id="failsafe-warning-box" class="border border-dashed rounded p-2 text-[11px] flex items-center gap-2">
+              <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+              <span id="action-recommendation-text" class="font-medium">-</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btn-dispatch-ambulans" class="dispatch-btn px-3 py-2.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="ambulance" class="w-4 h-4"></i>
+                <span>KIRIM AMBULANS &amp; MEDIS</span>
+              </button>
+              <button id="btn-dispatch-patroli" class="dispatch-btn px-3 py-2.5 rounded-md bg-slate-900 hover:bg-slate-950 text-white font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="siren" class="w-4 h-4"></i>
+                <span>KIRIM PATROLI PJR (POLANTAS)</span>
+              </button>
+              <button id="btn-dispatch-derek" class="dispatch-btn px-3 py-2.5 rounded-md bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="truck" class="w-4 h-4 text-amber-400"></i>
+                <span>KIRIM TRUK DEREK / RESCUE</span>
+              </button>
+              <button id="btn-dispatch-rekayasa" class="dispatch-btn px-3 py-2.5 rounded-md bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="traffic-cone" class="w-4 h-4"></i>
+                <span>AKTIFKAN REKAYASA LALIN</span>
+              </button>
+              <button id="btn-dispatch-damkar" class="dispatch-btn px-3 py-2.5 rounded-md bg-white hover:bg-red-50 border border-red-400 text-red-700 font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+                <span>NOTIFIKASI DAMKAR &amp; SAR</span>
+              </button>
+              <button id="btn-dispatch-selesai" class="dispatch-btn px-3 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] tracking-wide flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>SELESAI &amp; REKAM LOG</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL INPUT LAPORAN -->
+  <div id="input-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-xl w-full p-5 space-y-3 text-xs border border-slate-200 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h2 class="text-sm font-bold text-blue-950">Catat Laporan Kecelakaan Baru</h2>
+        <button id="btn-close-modal" class="text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="new-incident-form" class="space-y-3">
+        <div id="form-error-banner" class="hidden bg-rose-50 border border-rose-300 text-rose-800 px-3 py-2 rounded font-semibold">Mohon lengkapi data!</div>
+        <input type="text" id="new-location" placeholder="Lokasi Kejadian *" class="w-full border rounded px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="new-hour" min="0" max="23" value="22" class="border rounded px-3 py-2" />
+          <select id="new-day" class="border rounded px-3 py-2">
+            <option value="">-- Hari * --</option>
+            <option value="1">Senin</option><option value="6">Sabtu</option><option value="7">Minggu</option>
+          </select>
+          <select id="new-weather" class="border rounded px-3 py-2">
+            <option value="">-- Cuaca * --</option>
+            <option value="Cerah">Cerah</option><option value="Hujan">Hujan</option><option value="Kabut/Asap">Kabut/Asap</option>
+          </select>
+          <select id="new-lighting" class="border rounded px-3 py-2">
+            <option value="">-- Pencahayaan * --</option>
+            <option value="Siang Hari">Siang Hari</option><option value="Gelap - Tanpa Lampu">Gelap - Tanpa Lampu</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal" class="px-3 py-1.5 border rounded">Batal</button>
+          <button type="submit" class="px-4 py-1.5 bg-red-600 text-white font-bold rounded">Proses ke Python</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-lg border-l-4 border-red-500 text-xs shadow-lg">
+    <span id="toast-msg">-</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

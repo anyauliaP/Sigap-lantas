@@ -1,0 +1,83 @@
+/* ==========================================================================
+   style.css — SIGAP-LANTAS Opsi 2 (Tactical Light: Putih Ambulans & Biru Polisi)
+   Palet: Putih Bersih (#F8FAFC / #FFFFFF), Biru Navy Polisi (#0F172A -> #1E3A8A),
+          Aksen Merah Darurat (#DC2626)
+   ========================================================================== */
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f4f6f9;
+  color: #0f172a;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.tactical-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  border-bottom: 4px solid #dc2626;
+  color: #ffffff;
+}
+
+.panel-card {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.panel-header {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #f8fafc;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.panel-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.flow-node {
+  transition: all 0.2s ease;
+}
+
+.flow-node-active {
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.35);
+  transform: scale(1.015);
+}
+
+.flow-node-warn {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+  transform: scale(1.015);
+}
