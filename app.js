@@ -1,6 +1,4 @@
-/* ==========================================================================
-   app.js — SIGAP-LANTAS (Penghubung UI HTML/CSS ke Backend Python app.py)
-   ========================================================================== */
+
 
 let incidents = [];
 let selectedId = null;
