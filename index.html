@@ -37,7 +37,7 @@
             </span>
           </div>
           <p class="text-[11px] text-blue-100/80">
-            SISTEM PENDUKUNG KEPUTUSAN KECELAKAAN LALU LINTAS • TMC COMMAND CENTER
+            SISTEM PENDUKUNG KEPUTUSAN KECELAKAAN LALU LINTAS • TMC COMMAND CENTER 
           </p>
         </div>
       </div>
@@ -142,7 +142,7 @@
         <div class="panel-card flex flex-col">
           <div class="panel-header">
             <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
-              FAKTOR PALING BERPENGARUH
+              FAKTOR PALING BERPENGARUH 
             </span>
             <div class="flex items-center gap-3 text-[11px] font-semibold">
               <span class="flex items-center gap-1 text-red-600"><span class="w-2.5 h-2.5 bg-red-600 rounded-xs"></span> Naikkan Skor</span>
@@ -164,7 +164,7 @@
         <div class="panel-card flex flex-col">
           <div class="panel-header">
             <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
-              PREDIKSI PRIORITAS RESPONS
+              PREDIKSI PRIORITAS RESPONS 
             </span>
             <span class="text-[11px] font-mono-num text-slate-500"></span>
           </div>
@@ -221,7 +221,7 @@
         <div class="panel-card flex flex-col">
           <div class="panel-header">
             <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
-              FORM DETAIL INSIDEN
+              FORM DETAIL INSIDEN 
             </span>
             <span id="selected-incident-id" class="text-xs font-mono-num font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">-</span>
           </div>
@@ -301,7 +301,7 @@
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Terikat Persimpangan</label>
                 <select id="feat-intersection" class="feat-input w-full border border-slate-300 rounded px-2 py-1.5 text-xs bg-white">
-                  <option value="1">Ya </option><option value="0">Tidak </option>
+                  <option value="1">Ya</option><option value="0">Tidak</option>
                 </select>
               </div>
             </div>
@@ -312,7 +312,7 @@
         <div class="panel-card flex flex-col">
           <div class="panel-header">
             <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
-              TINDAKAN DARURAT &amp; DISPATCH 
+              TINDAKAN DARURAT &amp; DISPATCH
             </span>
           </div>
           <div class="p-3.5 space-y-3 text-xs">
@@ -362,25 +362,43 @@
       </div>
       <form id="new-incident-form" class="space-y-3">
         <div id="form-error-banner" class="hidden bg-rose-50 border border-rose-300 text-rose-800 px-3 py-2 rounded font-semibold">Mohon lengkapi data!</div>
-        <input type="text" id="new-location" placeholder="Lokasi Kejadian *" class="w-full border rounded px-3 py-2" />
-        <div class="grid grid-cols-2 gap-2">
-          <input type="number" id="new-hour" min="0" max="23" value="22" class="border rounded px-3 py-2" />
-          <select id="new-day" class="border rounded px-3 py-2">
-            <option value="">-- Hari * --</option>
-            <option value="1">Senin</option><option value="6">Sabtu</option><option value="7">Minggu</option>
-          </select>
-          <select id="new-weather" class="border rounded px-3 py-2">
-            <option value="">-- Cuaca * --</option>
-            <option value="Cerah">Cerah</option><option value="Hujan">Hujan</option><option value="Kabut/Asap">Kabut/Asap</option>
-          </select>
-          <select id="new-lighting" class="border rounded px-3 py-2">
-            <option value="">-- Pencahayaan * --</option>
-            <option value="Siang Hari">Siang Hari</option><option value="Gelap - Tanpa Lampu">Gelap - Tanpa Lampu</option>
-          </select>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lokasi Kejadian *</label>
+          <input type="text" id="new-location" placeholder="Contoh: Simpang Jl. Pemuda / KM 48" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jam Kejadian (Otomatis Real-Time)</label>
+            <input type="number" id="new-hour" min="0" max="23" class="w-full border rounded px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hari Kejadian *</label>
+            <select id="new-day" class="w-full border rounded px-3 py-2">
+              <option value="">-- Pilih Hari * --</option>
+              <option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option>
+              <option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option><option value="7">Minggu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kondisi Cuaca *</label>
+            <select id="new-weather" class="w-full border rounded px-3 py-2">
+              <option value="">-- Cuaca * --</option>
+              <option value="Cerah">Cerah</option><option value="Hujan">Hujan</option><option value="Berawan">Berawan</option>
+              <option value="Kabut/Asap">Kabut/Asap</option><option value="Angin Kencang">Angin Kencang</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pencahayaan *</label>
+            <select id="new-lighting" class="w-full border rounded px-3 py-2">
+              <option value="">-- Pencahayaan * --</option>
+              <option value="Siang Hari">Siang Hari</option><option value="Gelap - Lampu Nyala">Gelap - Lampu Nyala</option>
+              <option value="Gelap - Tanpa Lampu">Gelap - Tanpa Lampu</option><option value="Senja/Fajar">Senja/Fajar</option>
+            </select>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-modal" class="px-3 py-1.5 border rounded">Batal</button>
-          <button type="submit" class="px-4 py-1.5 bg-red-600 text-white font-bold rounded">Proses ke Python</button>
+          <button type="submit" class="px-4 py-1.5 bg-red-600 text-white font-bold rounded">Proses &amp; Simpan</button>
         </div>
       </form>
     </div>

@@ -263,6 +263,11 @@ document.getElementById("btn-dispatch-selesai").addEventListener("click", () => 
 // Modal Input Laporan Baru -> Kirim ke Python POST /api/incidents
 const modal = document.getElementById("input-modal");
 document.getElementById("btn-open-input-modal").addEventListener("click", () => {
+  const now = new Date();
+  document.getElementById("new-hour").value = now.getHours();
+  const dayVal = now.getDay() === 0 ? 7 : now.getDay();
+  document.getElementById("new-day").value = String(dayVal);
+  document.getElementById("form-error-banner").classList.add("hidden");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 });
@@ -280,7 +285,7 @@ document.getElementById("new-incident-form").addEventListener("submit", async (e
     waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
     hour: document.getElementById("new-hour").value,
     day: document.getElementById("new-day").value,
-    month: 12,
+    month: new Date().getMonth() + 1,
     weather: document.getElementById("new-weather").value,
     lighting: document.getElementById("new-lighting").value,
     trafficway: "Persimpangan/Simpang",
