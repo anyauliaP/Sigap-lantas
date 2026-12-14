@@ -315,6 +315,7 @@ def serve_index():
     return send_from_directory(".", "index.html")
 
 
+
 @app.route("/<path:filename>")
 def serve_static(filename):
     return send_from_directory(".", filename)
@@ -377,7 +378,20 @@ def add_incident():
     else:
         MEMORY_INCIDENTS.insert(0, copy.deepcopy(new_inc))
 
-    return jsonify({**new_inc, "prediction": model.predict_one(x)}), 201
+    pred = model.predict_one(x)
+    if pred["isFailsafe"] or pred["rawClass"] == "Tinggi":
+        eta_min, eta_text = "5–8 menit", "Unit Darurat & Ambulans Prioritas 1 sedang disiapkan."
+    elif pred["rawClass"] == "Sedang":
+        eta_min, eta_text = "12–15 menit", "Unit Patroli PJR & Derek sedang dijadwalkan menuju lokasi."
+    else:
+        eta_min, eta_text = "20–30 menit", "Petugas terdekat akan melakukan pemeriksaan & pengamanan arus."
+
+    return jsonify({
+        **new_inc,
+        "prediction": pred,
+        "etaMinutes": eta_min,
+        "etaText": eta_text,
+    }), 201
 
 
 @app.route("/api/incidents/<inc_id>", methods=["PATCH"])

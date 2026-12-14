@@ -1,5 +1,4 @@
 
-
 let incidents = [];
 let selectedId = null;
 let contribChart = null;
@@ -21,17 +20,28 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-async function fetchIncidents() {
+async function fetchIncidents(silent = false) {
+  const prevCount = incidents.length;
   const res = await fetch("/api/incidents");
-  incidents = await res.json();
-  incidents.forEach((inc, idx) => {
+  const latest = await res.json();
+  latest.forEach((inc, idx) => {
     if (!inc.statusRespon) {
       inc.statusRespon = inc.status === "Ditangani" ? "Selesai Ditangani" : (idx === 1 ? "Ambulans Menuju Lokasi" : "Menunggu Konfirmasi");
     }
   });
+  if (silent && prevCount > 0 && latest.length > prevCount) {
+    showToast(`Laporan masuk baru: #${latest[0].id} (${latest[0].lokasi})`);
+  }
+  incidents = latest;
   if (!selectedId && incidents.length > 0) selectedId = incidents[0].id;
   renderAllDashboard();
 }
+
+document.getElementById("btn-refresh-incidents").addEventListener("click", () => {
+  fetchIncidents(false);
+  showToast("Data laporan disinkronkan dengan server.");
+});
+setInterval(() => fetchIncidents(true), 5000);
 
 function getPriorityBadgeHtml(pred) {
   if (pred.isFailsafe) {
@@ -259,58 +269,6 @@ document.getElementById("btn-dispatch-derek").addEventListener("click", () => ha
 document.getElementById("btn-dispatch-rekayasa").addEventListener("click", () => handleDispatch("Rekayasa Lalin Aktif", "Rekayasa & pengalihan arus diaktifkan"));
 document.getElementById("btn-dispatch-damkar").addEventListener("click", () => handleDispatch("Damkar & SAR Dinotifikasi", "Notifikasi Damkar & SAR dikirim"));
 document.getElementById("btn-dispatch-selesai").addEventListener("click", () => handleDispatch("Selesai Ditangani", "Insiden ditandai selesai & log direkam", "selesai"));
-
-// Modal Input Laporan Baru -> Kirim ke Python POST /api/incidents
-const modal = document.getElementById("input-modal");
-document.getElementById("btn-open-input-modal").addEventListener("click", () => {
-  const now = new Date();
-  document.getElementById("new-hour").value = now.getHours();
-  const dayVal = now.getDay() === 0 ? 7 : now.getDay();
-  document.getElementById("new-day").value = String(dayVal);
-  document.getElementById("form-error-banner").classList.add("hidden");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-});
-const closeModal = () => {
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-};
-document.getElementById("btn-close-modal").addEventListener("click", closeModal);
-document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
-
-document.getElementById("new-incident-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    lokasi: document.getElementById("new-location").value.trim(),
-    waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
-    hour: document.getElementById("new-hour").value,
-    day: document.getElementById("new-day").value,
-    month: new Date().getMonth() + 1,
-    weather: document.getElementById("new-weather").value,
-    lighting: document.getElementById("new-lighting").value,
-    trafficway: "Persimpangan/Simpang",
-    alignment: "Lurus & Datar",
-    control: "Lampu Lalu Lintas",
-    defect: "Tidak Ada Cacat",
-    intersection: 1
-  };
-  const res = await fetch("/api/incidents", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) {
-    document.getElementById("form-error-banner").classList.remove("hidden");
-    return;
-  }
-  const created = await res.json();
-  created.statusRespon = "Menunggu Konfirmasi";
-  incidents.unshift(created);
-  selectedId = created.id;
-  closeModal();
-  renderAllDashboard();
-  showToast(`Insiden #${created.id} diprediksi oleh backend Python.`);
-});
 
 lucide.createIcons();
 fetchIncidents();
